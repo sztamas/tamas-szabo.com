@@ -1,0 +1,49 @@
+/* The /demos/ page (layouts/demos/list.html). */
+
+/* PaperMod cuts card text off after two lines; the demo descriptions are short enough
+   to show in full. */
+.demo-entry .entry-content {
+    display: block;
+    -webkit-line-clamp: unset;
+    overflow: visible;
+}
+
+/* Screenshot on the left, text on the right; stacked on narrow screens. */
+.demo-entry.has-thumb {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    gap: 20px;
+    align-items: center;
+}
+
+.demo-thumb {
+    width: 160px;
+    height: 160px;
+    border-radius: var(--radius);
+    object-fit: cover;
+}
+
+@media (max-width: 600px) {
+    .demo-entry.has-thumb {
+        grid-template-columns: 1fr;
+    }
+
+    .demo-thumb {
+        width: 100%;
+        height: auto;
+        max-width: 320px;
+    }
+}
+
+/* PaperMod's .entry-link covers the whole card; the Source link is lifted above it so
+   it stays clickable. */
+.demo-entry .demo-source {
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 1px 0 var(--secondary);
+}
+
+.demo-entry .demo-source:hover {
+    color: var(--primary);
+    box-shadow: 0 1px 0 var(--primary);
+}

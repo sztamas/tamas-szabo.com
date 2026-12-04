@@ -1,0 +1,17 @@
+{{- /*
+  Replaces PaperMod's 404 page. CloudFront serves this page for every missing URL, at
+  that URL, so every link and asset here must use a full path (absURL), never a
+  relative one. The dog is an animated WebP; visitors who prefer reduced motion
+  get a still frame instead.
+*/ -}}
+{{- define "main" }}
+<div class="not-found-page">
+  <picture>
+    <source srcset="{{ "images/lab-sniffing-still.webp" | absURL }}" media="(prefers-reduced-motion: reduce)">
+    <img class="lab" src="{{ "images/lab-sniffing.webp" | absURL }}" alt="A yellow labrador sniffing in the snow" width="308" height="280">
+  </picture>
+  <h1>Page not found</h1>
+  <p>Even a labrador's nose couldn't find this page.</p>
+  <p><a href="{{ "" | absURL }}">Back to the home page</a></p>
+</div>
+{{- end }}

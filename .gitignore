@@ -1,0 +1,8 @@
+/public/
+/resources/_gen/
+.hugo_build.lock
+.DS_Store
+
+# Raw videos stay out of the repo: only the web-ready files in static/.
+*.mp4
+*.mov

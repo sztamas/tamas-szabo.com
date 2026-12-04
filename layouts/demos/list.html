@@ -1,0 +1,44 @@
+{{- /*
+  The /demos/ page: one card per app in data/demos.toml, styled like PaperMod's post
+  cards, with a square screenshot on the left when the app has one. The whole card
+  links to the app; the Source link sits above that.
+*/ -}}
+{{- define "main" }}
+<header class="page-header">
+  {{- partial "breadcrumbs.html" . }}
+  <h1>{{ .Title }}</h1>
+  {{- with .Description }}
+  <div class="post-description">{{ . | markdownify }}</div>
+  {{- end }}
+</header>
+
+{{- range hugo.Data.demos.demos }}
+{{- $url := printf "demos/%s/" .path | absURL }}
+{{- $thumb := "" }}
+{{- with .image }}
+  {{- with resources.Get . }}
+    {{- /* 320 px for sharp 160 px thumbnails on high-density screens. */}}
+    {{- $thumb = .Fill "320x320 Top webp q80" }}
+  {{- else }}
+    {{- errorf "demos: image %q not found in assets/" . }}
+  {{- end }}
+{{- end }}
+<article class="post-entry demo-entry{{ if $thumb }} has-thumb{{ end }}">
+  {{- with $thumb }}
+  <img class="demo-thumb" src="{{ .Permalink }}" alt="" width="160" height="160" loading="lazy">
+  {{- end }}
+  <div class="demo-body">
+    <header class="entry-header">
+      <h2 class="entry-hint-parent">{{ .title }}</h2>
+    </header>
+    <div class="entry-content">
+      <p>{{ .description | markdownify }}</p>
+    </div>
+    <footer class="entry-footer">
+      <span>{{ delimit .tech ", " }}</span>&nbsp;·&nbsp;<a class="demo-source" href="{{ .repo }}" rel="noopener">Source</a>
+    </footer>
+  </div>
+  <a class="entry-link" aria-label="Play {{ .title }}" href="{{ $url }}"></a>
+</article>
+{{- end }}
+{{- end }}

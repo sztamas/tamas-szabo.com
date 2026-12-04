@@ -1,0 +1,97 @@
+# Production settings, and the defaults for every environment.
+# config/uat/hugo.toml overrides baseURL only: UAT and prod are the same build.
+
+baseURL = "https://tamas-szabo.com/"
+locale = "en-us"
+title = "Tamas Szabo"
+theme = "PaperMod"
+
+enableRobotsTXT = true
+
+# Drafts and future-dated posts are never published, in any environment.
+# Preview drafts locally with `hugo server -D`.
+buildDrafts = false
+buildFuture = false
+buildExpired = false
+
+[pagination]
+  pagerSize = 10
+  # No /section/page/1/ redirect pages. They are noise, and /demos/page/1/ would
+  # land in the demo apps' part of the bucket, which the site deploy skips.
+  disableAliases = true
+
+# JSON on the home page feeds PaperMod's search.
+[outputs]
+  home = ["HTML", "RSS", "JSON"]
+
+[params]
+  # PaperMod changes its output outside Hugo's "production" environment: robots.txt
+  # disallows everything and pages get a noindex meta tag. Pinning env here keeps the
+  # UAT build identical to prod. UAT is kept out of search engines by an
+  # X-Robots-Tag header at CloudFront instead.
+  env = "production"
+
+  description = "Tamas Szabo's website and blog."
+  author = "Tamas Szabo"
+  mainSections = ["posts"]
+
+  defaultTheme = "auto"
+  ShowReadingTime = true
+  ShowPostNavLinks = true
+  ShowBreadCrumbs = true
+  ShowCodeCopyButtons = true
+  ShowToc = false
+
+  # The avatar next to the site name in the header. Served from static/ as is (180 px,
+  # shown at 30), so it stays sharp on high-density screens: an image in assets/ would
+  # be resized to exactly 30 px.
+  [params.label]
+    icon = "/avatar.png"
+    iconHeight = 30
+
+  # Home page: avatar, name, a line about me, buttons and social icons.
+  [params.profileMode]
+    enabled = true
+    title = "Tamas Szabo"
+    # A Markdown hard line break (backslash, newline) puts the last sentence on its own
+    # line. A literal ''' string, so TOML keeps the backslash.
+    subtitle = '''Software developer, until they find me out for the impostor I am.\
+This is my experiment in learning and building in the open.'''
+    imageUrl = "/avatar.png"
+    imageTitle = "Tamas Szabo"
+    imageWidth = 150
+    imageHeight = 150
+
+    [[params.profileMode.buttons]]
+      name = "Blog"
+      url = "/posts/"
+
+    [[params.profileMode.buttons]]
+      name = "Demos"
+      url = "/demos/"
+
+  [[params.socialIcons]]
+    name = "github"
+    url = "https://github.com/sztamas"
+
+  [[params.socialIcons]]
+    name = "linkedin"
+    url = "https://www.linkedin.com/in/tamas-szabo-34a50056/"
+
+  [params.fuseOpts]
+    keys = ["title", "permalink", "summary", "content"]
+
+[[menus.main]]
+  name = "Blog"
+  pageRef = "/posts"
+  weight = 10
+
+[[menus.main]]
+  name = "Demos"
+  pageRef = "/demos"
+  weight = 20
+
+[[menus.main]]
+  name = "Search"
+  pageRef = "/search"
+  weight = 30

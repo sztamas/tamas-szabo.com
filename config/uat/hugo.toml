@@ -1,0 +1,2 @@
+# UAT: the production build with UAT's address. Nothing else may differ here.
+baseURL = "https://uat.tamas-szabo.com/"

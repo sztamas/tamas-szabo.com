@@ -1,0 +1,29 @@
+/* The 404 page (layouts/404.html). PaperMod bundles every file in
+   assets/css/extended/ into its stylesheet. */
+
+.not-found-page {
+    text-align: center;
+    padding-top: 6vh;
+}
+
+.not-found-page .lab {
+    display: inline-block;
+    max-width: 100%;
+    height: auto;
+    border-radius: 12px;
+}
+
+.not-found-page h1 {
+    font-size: 40px;
+    margin: 20px 0 12px;
+}
+
+.not-found-page p {
+    color: var(--secondary);
+    margin-bottom: 12px;
+}
+
+.not-found-page a {
+    color: var(--primary);
+    box-shadow: 0 1px 0 var(--primary);
+}

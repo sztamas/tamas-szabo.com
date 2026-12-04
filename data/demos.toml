@@ -1,0 +1,35 @@
+# The apps on the /demos/ page, in the order shown. Each one is built and deployed from its own
+# repo to /demos/<path>/; this file only describes them. image: a square screenshot in
+# assets/, of the app's most recognisable part; the layout resizes it.
+
+[[demos]]
+  title = "Mastermind"
+  path = "mastermind"
+  repo = "https://github.com/sztamas/mastermind"
+  image = "images/demos/mastermind.png"
+  tech = ["React", "Redux", "Immutable.js", "ES6"]
+  description = "The classic code-breaking game, as a try-out of React, Redux and Immutable.js: immutable state, with the view as a function of that state. Every move is a timestamped state change, which makes implementing the replay of a finished game a breeze."
+
+[[demos]]
+  title = "Tetris"
+  path = "tetris"
+  repo = "https://github.com/sztamas/tetris"
+  image = "images/demos/tetris.png"
+  tech = ["ClojureScript", "core.async", "Canvas"]
+  description = "Front ends written in FP style, taken one step further, with ClojureScript and core.async. A nice separation of concerns: clock ticks and key presses go on a channel and are all handled in one place."
+
+[[demos]]
+  title = "Knight Jumps"
+  path = "knightjumps"
+  repo = "https://github.com/sztamas/knightjumps"
+  image = "images/demos/knightjumps.png"
+  tech = ["CoffeeScript", "Canvas"]
+  description = "A play-around with CoffeeScript and HTML5 Canvas, showing a knight's moves on a chess board. A self-imposed restriction: everything is drawn by hand, without using any drawing library."
+
+[[demos]]
+  title = "Starting Hands"
+  path = "startinghands"
+  repo = "https://github.com/sztamas/starting_hands"
+  image = "images/demos/startinghands.png"
+  tech = ["JavaScript", "jQuery", "Lodash", "Bootstrap"]
+  description = "A small drill for memorising Texas Hold'em starting hand categories, from Lee Jones's *Winning Low Limit Hold'em*."
