@@ -1,19 +1,19 @@
 # Builds the Hugo site and deploys it to S3 behind CloudFront.
 #
-#   next_release -> UAT (uat.tamas-szabo.com)
-#   main         -> prod: not yet. Its role doesn't exist yet; add main below once it does.
+#   next_release -> UAT  (uat.tamas-szabo.com), hugo --environment uat
+#   main         -> prod (tamas-szabo.com),     hugo --environment production
 #
-# AWS access is through GitHub OIDC: no keys. The role, the bucket and the distribution
-# are in codazo-foundations (accounts/uat); its role trusts only this repo's next_release
-# branch. Per-environment values are repository variables (Settings > Secrets and
-# variables > Actions > Variables), not GitHub environments: a job with an environment
-# gets a different OIDC subject, which the role would refuse.
+# AWS access is through GitHub OIDC: no keys. The roles, buckets and distributions are in
+# codazo-foundations (accounts/uat, accounts/prod); each role trusts only its own branch
+# of this repo. Per-environment values are repository variables, UAT_* and PROD_*
+# (Settings > Secrets and variables > Actions > Variables), not GitHub environments: a job
+# with an environment gets a different OIDC subject, which the roles would refuse.
 
 name: Deploy
 
 on:
   push:
-    branches: [next_release]
+    branches: [next_release, main]
   workflow_dispatch:
 
 permissions:
@@ -30,13 +30,27 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
+    # main deploys prod; every other branch that triggers this (next_release) deploys UAT.
+    # The variables are picked by name (PROD_... or UAT_...), so a missing PROD_ value is
+    # empty, never the UAT one; the first step stops the run if any is empty.
     env:
-      HUGO_ENVIRONMENT: uat
-      AWS_ROLE_ARN: ${{ vars.UAT_AWS_ROLE_ARN }}
-      S3_BUCKET: ${{ vars.UAT_S3_BUCKET }}
-      CLOUDFRONT_DISTRIBUTION_ID: ${{ vars.UAT_CLOUDFRONT_DISTRIBUTION_ID }}
+      TARGET: ${{ github.ref_name == 'main' && 'PROD' || 'UAT' }}
+      HUGO_ENVIRONMENT: ${{ github.ref_name == 'main' && 'production' || 'uat' }}
+      AWS_ROLE_ARN: ${{ vars[format('{0}_AWS_ROLE_ARN', github.ref_name == 'main' && 'PROD' || 'UAT')] }}
+      S3_BUCKET: ${{ vars[format('{0}_S3_BUCKET', github.ref_name == 'main' && 'PROD' || 'UAT')] }}
+      CLOUDFRONT_DISTRIBUTION_ID: ${{ vars[format('{0}_CLOUDFRONT_DISTRIBUTION_ID', github.ref_name == 'main' && 'PROD' || 'UAT')] }}
 
     steps:
+      - name: Check the deploy settings
+        run: |
+          for name in AWS_ROLE_ARN S3_BUCKET CLOUDFRONT_DISTRIBUTION_ID; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Repository variable ${TARGET}_${name} is not set."
+              exit 1
+            fi
+          done
+          echo "Deploying ${GITHUB_REF_NAME} to ${TARGET}: s3://${S3_BUCKET}, distribution ${CLOUDFRONT_DISTRIBUTION_ID}"
+
       - name: Check out the site and the theme
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
