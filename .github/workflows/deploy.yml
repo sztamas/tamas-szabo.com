@@ -1,0 +1,88 @@
+# Builds the Hugo site and deploys it to S3 behind CloudFront.
+#
+#   next_release -> UAT (uat.tamas-szabo.com)
+#   main         -> prod: not yet. Its role doesn't exist yet; add main below once it does.
+#
+# AWS access is through GitHub OIDC: no keys. The role, the bucket and the distribution
+# are in codazo-foundations (accounts/uat); its role trusts only this repo's next_release
+# branch. Per-environment values are repository variables (Settings > Secrets and
+# variables > Actions > Variables), not GitHub environments: a job with an environment
+# gets a different OIDC subject, which the role would refuse.
+
+name: Deploy
+
+on:
+  push:
+    branches: [next_release]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # for the OIDC token that's traded for AWS credentials
+
+# One deploy per branch at a time; a newer push waits rather than racing an older one.
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    env:
+      HUGO_ENVIRONMENT: uat
+      AWS_ROLE_ARN: ${{ vars.UAT_AWS_ROLE_ARN }}
+      S3_BUCKET: ${{ vars.UAT_S3_BUCKET }}
+      CLOUDFRONT_DISTRIBUTION_ID: ${{ vars.UAT_CLOUDFRONT_DISTRIBUTION_ID }}
+
+    steps:
+      - name: Check out the site and the theme
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+
+      # The same Hugo as locally: the version in .hugo-version, the standard build,
+      # checked against the release's checksums.
+      - name: Install Hugo
+        run: |
+          version="$(tr -d '[:space:]' < .hugo-version)"
+          archive="hugo_${version}_linux-amd64.tar.gz"
+          base="https://github.com/gohugoio/hugo/releases/download/v${version}"
+          cd "$RUNNER_TEMP"
+          curl -fsSLO "${base}/${archive}"
+          curl -fsSLO "${base}/hugo_${version}_checksums.txt"
+          grep " ${archive}\$" "hugo_${version}_checksums.txt" | sha256sum --check --strict
+          tar -xzf "${archive}" hugo
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+
+      - name: Build
+        run: |
+          hugo version
+          hugo --minify --environment "$HUGO_ENVIRONMENT"
+          test -f public/404.html
+
+      - name: Get AWS credentials
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ env.AWS_ROLE_ARN }}
+          role-session-name: tamas-szabo-com-${{ github.run_id }}
+          role-duration-seconds: 900
+          aws-region: eu-central-1
+          mask-aws-account-id: true
+
+      # demos/*/* belongs to the demo apps' own repos. The exclude keeps the sync from
+      # uploading there and, with --delete, from deleting there; the role's IAM policy
+      # denies it as well. The /demos/ list page itself (demos/index.html) is the site's.
+      - name: Upload to S3
+        run: aws s3 sync public/ "s3://${S3_BUCKET}/" --delete --exclude 'demos/*/*' --no-progress
+
+      - name: Invalidate CloudFront
+        run: |
+          id="$(aws cloudfront create-invalidation \
+            --distribution-id "$CLOUDFRONT_DISTRIBUTION_ID" \
+            --paths '/*' \
+            --query Invalidation.Id --output text)"
+          aws cloudfront wait invalidation-completed \
+            --distribution-id "$CLOUDFRONT_DISTRIBUTION_ID" --id "$id"
