@@ -70,6 +70,11 @@ This is my experiment in learning and building in the open.'''
       name = "Demos"
       url = "/demos/"
 
+  # The contact address. Only the email shortcode reads it, and it builds the link in
+  # the browser, so the address isn't in any page's HTML.
+  [params.contact]
+    email = "hello@tamas-szabo.com"
+
   [[params.socialIcons]]
     name = "github"
     url = "https://github.com/sztamas"
@@ -92,6 +97,13 @@ This is my experiment in learning and building in the open.'''
   weight = 20
 
 [[menus.main]]
-  name = "Search"
-  pageRef = "/search"
-  weight = 30
+  name = "About"
+  pageRef = "/about"
+  weight = 25
+
+# Search is off until there are enough posts to search. To bring it back, restore this
+# menu entry and remove draft = true from content/search.md.
+# [[menus.main]]
+#   name = "Search"
+#   pageRef = "/search"
+#   weight = 30
