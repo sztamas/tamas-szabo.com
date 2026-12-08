@@ -1,15 +1,14 @@
 {{- /*
   The contact email as a mailto link built in the browser, so the address never
-  appears in the HTML. Set it once in hugo.toml as params.contact.email.
-  Without JavaScript, readers see "user AT this domain": no domain to scrape.
+  appears in the HTML. Set its two parts once in hugo.toml, as params.contact.mailbox
+  and params.contact.domain, so the repo doesn't hold the whole address either.
+  Without JavaScript, readers see "mailbox AT this domain": no domain to scrape.
 */ -}}
-{{- $email := site.Params.contact.email | default "" -}}
-{{- if not (strings.Contains $email "@") -}}
-  {{- errorf "email shortcode: set params.contact.email in hugo.toml (%s)" .Position -}}
+{{- $user := site.Params.contact.mailbox | default "" -}}
+{{- $domain := site.Params.contact.domain | default "" -}}
+{{- if or (not $user) (not $domain) (strings.Contains $user "@") (strings.Contains $domain "@") -}}
+  {{- errorf "email shortcode: set params.contact.mailbox and params.contact.domain in hugo.toml, without @ (%s)" .Position -}}
 {{- end -}}
-{{- $parts := split $email "@" -}}
-{{- $user := index $parts 0 -}}
-{{- $domain := index $parts 1 -}}
 <span class="email" data-u="{{ $user | base64Encode }}" data-d="{{ $domain | base64Encode }}">{{ $user }} AT this domain</span><script>
 (function (s) {
   var e = atob(s.dataset.u) + "@" + atob(s.dataset.d);
