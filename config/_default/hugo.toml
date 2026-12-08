@@ -70,10 +70,12 @@ This is my experiment in learning and building in the open.'''
       name = "Demos"
       url = "/demos/"
 
-  # The contact address. Only the email shortcode reads it, and it builds the link in
-  # the browser, so the address isn't in any page's HTML.
+  # The contact address, in two parts so the repo never holds it whole. Only the email
+  # shortcode reads them, and it joins them in the browser, so the address isn't in any
+  # page's HTML either.
   [params.contact]
-    email = "hello@tamas-szabo.com"
+    mailbox = "hello"
+    domain = "tamas-szabo.com"
 
   [[params.socialIcons]]
     name = "github"
