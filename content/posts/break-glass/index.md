@@ -1,6 +1,6 @@
 +++
 title = "Break-glass access: don't get locked out of AWS"
-date = 2026-12-07
+date = 2026-12-08
 draft = false
 tags = ["AWS", "security", "IAM"]
 summary = "A misconfiguration or an outage can lock you out of every AWS account at once. What break-glass access is, the principles behind doing it well, and how I set it up for a small AWS organization."
@@ -70,7 +70,7 @@ Every console sign-in as `break-glass`, successful or not, [sends me an email an
 
 Creating an IAM user or an access key, or creating or changing a console password, in the management account also sends me an alert.
 
-Two details nearly caught me out:
+Two things that weren't obvious:
 
 - **Sign-in events don't land in one region.** Console sign-ins are logged in different regions depending on the endpoint used, so an alert that only listens in your home region can miss them. [An EventBridge rule in every enabled region](https://github.com/sztamas/codazo-foundations/blob/d1d99b7477d0fbf8a2b9638dca87e36bcc3cf74c/modules/signin-alert/forwarder.tf) forwards sign-in events to a central event bus. These events only reach EventBridge while a CloudTrail trail is logging, so the alert depends on the trail too.
 - **Anyone can click unsubscribe.** An email subscription to an SNS topic comes with an unsubscribe link in every message, which would quietly switch off the one alert meant to catch an intruder. Mine was confirmed with `--authenticate-on-unsubscribe true`, so unsubscribing requires AWS credentials ([the exact command](https://github.com/sztamas/codazo-foundations/blob/d1d99b7477d0fbf8a2b9638dca87e36bcc3cf74c/docs/operations.md#break-glass-alert-subscription)).
