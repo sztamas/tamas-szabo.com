@@ -19,6 +19,9 @@
 .demo-thumb {
     width: 160px;
     height: 160px;
+    /* Some screenshots have a white background; the border keeps their edge visible
+       in light mode, as with the diagrams in posts (figures.css). */
+    border: 1px solid var(--tertiary);
     border-radius: var(--radius);
     object-fit: cover;
 }

@@ -35,7 +35,7 @@ buildExpired = false
   author = "Tamas Szabo"
   mainSections = ["posts"]
 
-  defaultTheme = "auto"
+  defaultTheme = "dark"
   ShowReadingTime = true
   ShowPostNavLinks = true
   ShowBreadCrumbs = true
