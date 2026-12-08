@@ -86,11 +86,28 @@ jobs:
           aws-region: eu-central-1
           mask-aws-account-id: true
 
-      # demos/*/* belongs to the demo apps' own repos. The exclude keeps the sync from
+      # demos/*/* belongs to the demo apps' own repos. The excludes keep both syncs from
       # uploading there and, with --delete, from deleting there; the role's IAM policy
       # denies it as well. The /demos/ list page itself (demos/index.html) is the site's.
-      - name: Upload to S3
-        run: aws s3 sync public/ "s3://${S3_BUCKET}/" --delete --exclude 'demos/*/*' --no-progress
+      #
+      # Caching. Files with a content hash in their name (the stylesheet under assets/,
+      # processed images named *_hu_*) never change, so browsers may keep them for a year.
+      # They go up first, so new pages never point at a file that isn't there yet, and
+      # are never deleted, so a page still cached somewhere keeps its stylesheet.
+      # Everything else must be checked again on every visit (max-age=0), or a browser
+      # can show an old page whose stylesheet is gone. CloudFront may still keep it
+      # for a day (s-maxage); each deploy invalidates it anyway.
+      - name: Upload fingerprinted files to S3
+        run: >-
+          aws s3 sync public/ "s3://${S3_BUCKET}/" --no-progress
+          --exclude '*' --include 'assets/*' --include '*_hu_*' --exclude 'demos/*/*'
+          --cache-control 'public, max-age=31536000, immutable'
+
+      - name: Upload everything else to S3
+        run: >-
+          aws s3 sync public/ "s3://${S3_BUCKET}/" --no-progress --delete
+          --exclude 'demos/*/*' --exclude 'assets/*' --exclude '*_hu_*'
+          --cache-control 'public, max-age=0, must-revalidate, s-maxage=86400'
 
       - name: Invalidate CloudFront
         run: |

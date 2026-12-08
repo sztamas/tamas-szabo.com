@@ -1,0 +1,8 @@
+/* Diagrams in posts are SVGs with a white background. In dark mode that background
+   reads as a rounded panel; in light mode it blends into the page. A thin border in
+   the theme's tertiary colour (light grey, dark grey in dark mode) frames them in both. */
+
+.post-content figure img[src$=".svg"] {
+    border: 1px solid var(--tertiary);
+    border-radius: var(--radius);
+}
