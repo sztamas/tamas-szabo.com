@@ -35,6 +35,10 @@ buildExpired = false
   author = "Tamas Szabo"
   mainSections = ["posts"]
 
+  # The preview image when a page is shared, unless the page sets its own images. It's
+  # the avatar on a 1200x630 card: avatar.png itself is too small for some apps.
+  images = ["/images/preview.png"]
+
   defaultTheme = "dark"
   ShowReadingTime = true
   ShowPostNavLinks = true
