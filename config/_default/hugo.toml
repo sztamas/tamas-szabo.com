@@ -45,6 +45,8 @@ buildExpired = false
   ShowBreadCrumbs = true
   ShowCodeCopyButtons = true
   ShowToc = false
+  # The RSS icon next to the heading on the blog list and the tag pages.
+  ShowRssButtonInSectionTermList = true
 
   # The avatar next to the site name in the header. Served from static/ as is (180 px,
   # shown at 30), so it stays sharp on high-density screens: an image in assets/ would
@@ -88,6 +90,12 @@ This is my experiment in learning and building in the open.'''
   [[params.socialIcons]]
     name = "linkedin"
     url = "https://www.linkedin.com/in/tamas-szabo-34a50056/"
+
+  # The blog's feed, the same one the blog list's RSS icon links to.
+  [[params.socialIcons]]
+    name = "rss"
+    title = "RSS"
+    url = "/posts/index.xml"
 
   [params.fuseOpts]
     keys = ["title", "permalink", "summary", "content"]
