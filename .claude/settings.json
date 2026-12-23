@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "ask": [
+      "Bash(gh pr merge *)",
+      "Bash(gh api *)",
+      "Bash(git push * main)",
+      "Bash(git push * master)"
+    ]
+  }
+}
