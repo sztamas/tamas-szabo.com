@@ -3,6 +3,7 @@ title = "Break-glass access: don't get locked out of AWS"
 date = 2026-12-08
 draft = false
 tags = ["AWS", "security", "IAM"]
+images = ["fire-alarm-break-glass-tight.jpg"]
 summary = "A misconfiguration or an outage can lock you out of every AWS account at once. What break-glass access is, the principles behind doing it well, and how I set it up for a small AWS organization."
 +++
 

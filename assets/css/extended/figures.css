@@ -6,3 +6,16 @@
     border: 1px solid var(--tertiary);
     border-radius: var(--radius);
 }
+
+/* The diagrams are 980 px wide, so fitted to a phone their labels are unreadable. On
+   narrow screens keep them wide and let the figure scroll sideways. */
+@media (max-width: 768px) {
+    .post-content figure:has(> img[src$=".svg"]) {
+        overflow-x: auto;
+    }
+
+    .post-content figure > img[src$=".svg"] {
+        width: 760px;
+        max-width: none;
+    }
+}
